@@ -4,9 +4,12 @@ node_modules/
 # next.js
 .next/
 out/
+apps/web/.next/
+apps/web/next-env.d.ts
 
 # production
 build/
+dist/
 
 # local env files
 .env
@@ -18,7 +21,16 @@ build/
 *.pem
 npm-debug.log*
 pnpm-debug.log*
+.pnpm-store/
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
+
+# test output
+test-results/
+playwright-report/
+coverage/
+
+# local database files
+*.pglite/
+.pglite/

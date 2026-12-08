@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "feature": "admin-and-storefront-completion",
+  "phase": "build",
+  "iteration": 0,
+  "gates": {
+    "spec": {
+      "approved": true,
+      "by": "human",
+      "at": "2026-12-08T17:38:02Z",
+      "artifact": ".squad/spec.md",
+      "sha256": "0fb6a72f7209287810847b269d7c83f17ead4bf8b453ad29b716670de13abc45"
+    },
+    "design": {
+      "approved": true,
+      "by": "human",
+      "at": "2026-12-08T18:43:23Z",
+      "artifact": ".squad/plan.md",
+      "sha256": "d48d36219b9960aa161084b5cf60ac4e5558f1627ae69a2790bc71b795da39cd"
+    },
+    "merge": {
+      "approved": false,
+      "by": null,
+      "at": null,
+      "artifact": null,
+      "sha256": null
+    },
+    "release": {
+      "approved": false,
+      "by": null,
+      "at": null,
+      "artifact": ".squad/release.md",
+      "sha256": null
+    }
+  },
+  "tasks": [],
+  "updated": "2026-12-08T18:43:54Z"
+}

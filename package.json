@@ -1,23 +1,21 @@
 {
   "name": "rime",
-  "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@11.28.5",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
-  },
-  "dependencies": {
-    "next": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "stripe": "latest"
+    "dev": "pnpm --parallel --filter @rime/web --filter @rime/api dev",
+    "dev:web": "pnpm --filter @rime/web dev",
+    "dev:api": "pnpm --filter @rime/api dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @rime/web test:e2e",
+    "db:generate": "pnpm --filter @rime/db generate",
+    "db:migrate": "pnpm --filter @rime/db migrate",
+    "db:seed": "pnpm --filter @rime/db seed"
   },
   "devDependencies": {
-    "@types/node": "latest",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "typescript": "latest"
+    "typescript": "^5.9.3"
   }
 }

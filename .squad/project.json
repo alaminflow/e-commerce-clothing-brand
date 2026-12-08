@@ -1,0 +1,13 @@
+{
+  "commands": {
+    "typecheck": "pnpm typecheck",
+    "fast_test": "pnpm test",
+    "lint": "pnpm lint",
+    "e2e": "pnpm test:e2e"
+  },
+  "notes": [
+    "These scripts are added to package.json by the test-engineer task in the build phase.",
+    "Until they exist, the precommit gate warns and passes instead of blocking.",
+    "pnpm is the package manager for this repo; never use npm install here."
+  ]
+}

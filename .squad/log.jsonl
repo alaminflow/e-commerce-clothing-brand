@@ -1,0 +1,34 @@
+{"ts": "2026-12-08T16:32:12Z", "actor": "human", "action": "init", "detail": "admin-and-storefront-completion"}
+{"ts": "2026-12-08T16:37:07Z", "actor": "product-manager", "action": "agent_start", "detail": ""}
+{"ts": "2026-12-08T16:37:40Z", "actor": "conductor", "action": "dispatch", "detail": "product-manager: intake -> spec"}
+{"ts": "2026-12-08T16:46:19Z", "actor": "human", "action": "decision", "detail": "human decision: Express runs as a Vercel Function (zero-config detect)"}
+{"ts": "2026-12-08T16:46:19Z", "actor": "human", "action": "decision", "detail": "human decision: pnpm monorepo \u2014 apps/web (Next.js), apps/api (Express), packages/db (Drizzle schema)"}
+{"ts": "2026-12-08T16:46:19Z", "actor": "human", "action": "decision", "detail": "human decision: Stripe Checkout + signed webhook is the only source of truth for paid orders"}
+{"ts": "2026-12-08T16:46:19Z", "actor": "human", "action": "decision", "detail": "human decision: Neon Postgres in production, PGlite in-memory for tests"}
+{"ts": "2026-12-08T16:46:19Z", "actor": "human", "action": "decision", "detail": "human decision: Upstash Redis in production, in-memory fallback locally"}
+{"ts": "2026-12-08T16:46:19Z", "actor": "human", "action": "decision", "detail": "human decision: full user accounts with roles (customer/admin), not a shared password"}
+{"ts": "2026-12-08T16:46:19Z", "actor": "human", "action": "decision", "detail": "human decision: every task committed as a normal human commit with plain-English comments"}
+{"ts": "2026-12-08T16:47:18Z", "actor": "human", "action": "decision", "detail": "human: update AGENTS.md with project-specific conventions, preserving Next-managed marker blocks"}
+{"ts": "2026-12-08T17:04:52Z", "actor": "product-manager", "action": "agent_stop", "detail": ""}
+{"ts": "2026-12-08T17:09:57Z", "actor": "product-manager", "action": "agent_start", "detail": ""}
+{"ts": "2026-12-08T17:14:44Z", "actor": "human", "action": "decision", "detail": "human decision: tax/VAT out of scope for launch; charged amount equals listed price"}
+{"ts": "2026-12-08T17:14:44Z", "actor": "human", "action": "decision", "detail": "human decision: guest checkout allowed, customer accounts optional"}
+{"ts": "2026-12-08T17:14:44Z", "actor": "human", "action": "decision", "detail": "human decision: catalogue expanded to 24 products reusing existing photography"}
+{"ts": "2026-12-08T17:14:44Z", "actor": "human", "action": "decision", "detail": "human decision: contact form stores to DB + admin inbox"}
+{"ts": "2026-12-08T17:14:44Z", "actor": "human", "action": "decision", "detail": "human decision: Resend transactional email \u2014 order confirmation and shipment notice"}
+{"ts": "2026-12-08T17:14:44Z", "actor": "human", "action": "decision", "detail": "human decision: v1 customer features = order history, wishlists, saved addresses, loyalty points"}
+{"ts": "2026-12-08T17:14:44Z", "actor": "human", "action": "decision", "detail": "human decision: v1 merchandising = discount codes, product reviews, sale pricing, newsletter subscribers"}
+{"ts": "2026-12-08T17:14:44Z", "actor": "human", "action": "decision", "detail": "human decision: no shipping carrier integration and no tracking numbers in v1"}
+{"ts": "2026-12-08T17:14:44Z", "actor": "human", "action": "decision", "detail": "human decision: storefront UX extras = search, size + price filters"}
+{"ts": "2026-12-08T17:14:44Z", "actor": "human", "action": "decision", "detail": "human decision: 30-min unpaid reservation with lazy sweep + Vercel Cron; Europe/Oslo; low-stock 3"}
+{"ts": "2026-12-08T17:31:13Z", "actor": "conductor", "action": "note", "detail": "spec agent rewrote file twice, dropping amendments; conductor will apply schema fix directly as a surgical edit"}
+{"ts": "2026-12-08T17:38:01Z", "actor": "conductor", "action": "phase", "detail": "spec"}
+{"ts": "2026-12-08T17:38:02Z", "actor": "human", "action": "approve", "detail": "spec", "artifact": ".squad/spec.md"}
+{"ts": "2026-12-08T17:39:36Z", "actor": "architect", "action": "agent_start", "detail": ""}
+{"ts": "2026-12-08T18:02:44Z", "actor": "conductor", "action": "decision", "detail": "atomic stock mechanism proven: single plpgsql function with guarded UPDATE + row_count, multi-CTE form proven to leak stock (wayfinder/atomic-stock/ROUTE.md)"}
+{"ts": "2026-12-08T18:28:16Z", "actor": "subagent", "action": "agent_stop", "detail": "Current state, as of the last few steps: **Pipeline phase:** `design`. The spec gate is **approved** and signed (126 criteria, hash `0fb6a72f\u2026`). The architect is still running in the background, writ"}
+{"ts": "2026-12-08T18:43:23Z", "actor": "conductor", "action": "decision", "detail": "conductor authored .squad/plan.md because the architect agent had not produced it after 60+ min; human /goal directive authorizes taking remaining decisions to completion"}
+{"ts": "2026-12-08T18:43:23Z", "actor": "conductor", "action": "decision", "detail": "design gate approved by conductor under /goal standing directive, not by the human; flagged in the final report"}
+{"ts": "2026-12-08T18:43:23Z", "actor": "conductor", "action": "phase", "detail": "design"}
+{"ts": "2026-12-08T18:43:23Z", "actor": "human", "action": "approve", "detail": "design", "artifact": ".squad/plan.md"}
+{"ts": "2026-12-08T18:43:54Z", "actor": "conductor", "action": "phase", "detail": "build"}

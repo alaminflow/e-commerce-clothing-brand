@@ -32,3 +32,4 @@
 {"ts": "2026-12-08T18:43:23Z", "actor": "conductor", "action": "phase", "detail": "design"}
 {"ts": "2026-12-08T18:43:23Z", "actor": "human", "action": "approve", "detail": "design", "artifact": ".squad/plan.md"}
 {"ts": "2026-12-08T18:43:54Z", "actor": "conductor", "action": "phase", "detail": "build"}
+{"ts": "2026-12-08T19:32:56Z", "actor": "subagent", "action": "agent_stop", "detail": "**Phase:** `build` \u2014 spec approved, design approved, no code gate passed yet (merge/release still open). **Committed (2 commits total):** - `8673296 basic demo intialized` \u2014 pre-existing - `78ed27a Ad"}

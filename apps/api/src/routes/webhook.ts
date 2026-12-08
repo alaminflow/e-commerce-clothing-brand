@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { getDatabase } from "../db";
 import { sendError } from "../http";
 import { sendOrderConfirmation } from "../email";
+import { pointsForOrder } from "@rime/shared";
 
 /**
  * The Stripe webhook is the only thing that may mark an order paid.
@@ -64,6 +65,29 @@ webhookRouter.post(
       );
 
       if (updated.length > 0) {
+        // Earn points once, in the same guarded branch, so a replay cannot
+        // credit the balance twice. Guest orders have no user to credit.
+        const row = await db.execute(
+          "select user_id, subtotal_cents from orders where id = $1",
+          [orderId],
+        );
+        const userId = row[0]?.user_id ? String(row[0].user_id) : null;
+        const points = pointsForOrder(Number(row[0]?.subtotal_cents ?? 0));
+
+        if (userId && points > 0) {
+          const already = await db.execute(
+            "select 1 from loyalty_ledger where order_id = $1 and kind = 'earn'",
+            [orderId],
+          );
+          if (already.length === 0) {
+            await db.execute(
+              `insert into loyalty_ledger (user_id, order_id, kind, points)
+               values ($1, $2, 'earn', $3)`,
+              [userId, orderId, points],
+            );
+          }
+        }
+
         await sendOrderConfirmation(orderId);
       }
 

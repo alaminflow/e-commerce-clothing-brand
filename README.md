@@ -1,11 +1,20 @@
 # Rime
 
-A complete storefront for a men's winter clothing label: editorial home page,
-filterable shop, product pages, a persistent cart, and Stripe Checkout.
+A storefront and back office for a men's winter clothing label: an editorial
+shop, a real order pipeline, and an admin panel the owner can run the business
+from.
 
-Built with Next.js 16 (App Router), React 19, TypeScript and hand-written CSS.
-No UI framework, no component library — the design system lives in
-`app/globals.css`.
+## What is in the repository
+
+```
+apps/web      Next.js 16 storefront, content pages, account pages, admin UI
+apps/api      Express 5 JSON API; the only writer to the database
+packages/db   Drizzle schema, migrations, the atomic checkout function, seed
+packages/shared  money helpers, validation schemas, shared types
+```
+
+The web app never talks to Postgres. It reads products through the API, which
+keeps every price, stock count and authorisation decision in one place.
 
 ## Run it locally
 
@@ -15,79 +24,62 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open http://localhost:3000.
+`pnpm dev` starts both apps. With no `DATABASE_URL` the API runs on an
+in-memory Postgres seeded with the 24-product catalogue, and creates an admin
+from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (defaults `admin@rime.studio` /
+`change-me-in-production-1`). No Neon account, Redis account or Stripe key is
+needed to review the whole flow.
+
+Open http://localhost:3000. Admin is at http://localhost:3000/admin.
+
+## Commands
+
+```bash
+pnpm dev          # both apps
+pnpm dev:web      # next dev only
+pnpm dev:api      # the API only
+pnpm typecheck    # tsc across every package
+pnpm lint         # eslint
+pnpm test         # vitest: db, api, shared, web
+pnpm test:e2e     # playwright against real servers
+pnpm db:migrate   # apply migrations (needs DATABASE_URL)
+pnpm db:seed      # seed catalogue and admin (needs DATABASE_URL)
+```
 
 ## Payments
 
-Checkout is handled by Stripe Checkout (hosted payment page), so no card data
-touches this app.
+Checkout creates an order and reserves stock atomically, then sends the
+customer to Stripe. **The Stripe webhook is the only thing that marks an order
+paid**; the success page is display only. Without `STRIPE_SECRET_KEY` the shop
+runs in demo mode: orders are created and reserved but no money moves and no
+email is sent.
 
-1. Create a Stripe account and copy your **secret key** from
-   https://dashboard.stripe.com/apikeys.
-2. Put it in `.env.local`:
+## Stock
 
-   ```bash
-   STRIPE_SECRET_KEY=sk_test_...
-   NEXT_PUBLIC_SITE_URL=http://localhost:3000
-   ```
+Stock is tracked per size. Checkout runs one database function that inserts the
+order, decrements each variant with a guarded `UPDATE ... WHERE stock >= qty`,
+and rolls everything back if any line fails. That mechanism, including the
+multi-CTE approach that looks correct but leaks stock, is documented and proven
+in `wayfinder/atomic-stock/`.
 
-3. Test with card `4242 4242 4242 4242`, any future expiry and any CVC.
+## Email
 
-Without a key the store runs in **demo mode**: checkout redirects to the
-confirmation page without charging anyone. This is deliberate, so the full flow
-can be reviewed before a key is added.
+Order confirmations and shipment notices go through Resend. Every message is
+written to an `email_outbox` row first; a unique key on `(order_id, kind)` means
+a replayed webhook cannot send twice. With no API key the row is stored and left
+unsent.
 
-Prices are defined server-side in `lib/products.ts`; the checkout API ignores
-any price sent from the browser, so totals cannot be tampered with.
+## Accounts
 
-## Deploy today
+Guest checkout is the default. Accounts are optional and add order history,
+a wishlist, saved addresses and points. Passwords are hashed with argon2id and
+sessions are a signed JWT in an httpOnly cookie. Admin routes check the role
+server-side, not just in the UI.
 
-The fastest path is Vercel:
+## Deploying
 
-```bash
-pnpm dlx vercel
-```
-
-Set `STRIPE_SECRET_KEY` and `NEXT_PUBLIC_SITE_URL` (your production domain) in
-the Vercel project settings, then redeploy. Any Node host works too:
-
-```bash
-pnpm build
-pnpm start
-```
-
-Before going live, switch Stripe to live keys, add your real domain, and replace
-the demo catalogue.
-
-## Editing the catalogue
-
-Everything about a product lives in `lib/products.ts`: name, price (in cents),
-category, colour, sizes, copy, materials and image. Images are in
-`public/images/products/` at 4:5 (1000 × 1250).
-
-Categories drive the shop filters, and `featured: true` puts a product in the
-home page's Winter Edit. Remove it to swap in something else.
-
-## What's included
-
-- Home page: hero, trust strip, featured edit, brand story, materials, field
-  note band, secondary product row
-- Shop: category filters and sorting via URL parameters (shareable, server
-  rendered)
-- Product pages: size selection, quantity, add to bag, details accordions,
-  related pieces, Product JSON-LD
-- Cart drawer: quantity controls, free-shipping meter, persisted in
-  localStorage
-- Checkout: Stripe Checkout session created server-side, confirmation page with
-  order summary from Stripe
-- Responsive layout, keyboard navigation, reduced-motion support, focus states
-
-## Notes
-
-- Demo photography is licensed from Pexels and is meant as a placeholder for a
-  real shoot.
-- The newsletter form is a front-end demo; wire it to your ESP (Klaviyo, Resend,
-  Mailchimp) before launch.
-- For order fulfilment, add a Stripe webhook endpoint
-  (`checkout.session.completed`) and fulfil from there. The confirmation page is
-  for the customer, not the source of truth for payment.
+Set the environment variables listed in `.env.example` in Vercel, run
+`pnpm db:migrate` once against the Neon database, and deploy. The Express app is
+detected as a serverless function. `.squad/release.md` carries the full
+pre-launch checklist, including the one test that still needs a Neon branch
+before the no-oversell guarantee can be called verified in production.

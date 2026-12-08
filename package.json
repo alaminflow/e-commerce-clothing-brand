@@ -9,7 +9,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
-    "test": "pnpm -r test",
+    "test": "pnpm -r --if-present test",
     "test:e2e": "pnpm --filter @rime/web test:e2e",
     "db:generate": "pnpm --filter @rime/db generate",
     "db:migrate": "pnpm --filter @rime/db migrate",

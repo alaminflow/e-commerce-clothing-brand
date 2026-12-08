@@ -7,7 +7,6 @@ import { useCart } from "@/lib/cart";
 import { formatPrice, FREE_SHIPPING_THRESHOLD_CENTS } from "@rime/shared";
 import { ArrowIcon, CloseIcon, LockIcon, MinusIcon, PlusIcon } from "@/components/icons";
 import type { ProductView } from "@rime/shared";
-import { useState } from "react";
 
 /**
  * The bag.
@@ -17,40 +16,10 @@ import { useState } from "react";
  */
 export function CartDrawer() {
   const { lines, subtotal, isOpen, closeCart, setQty, remove, count } = useCart();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD_CENTS - subtotal);
   const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD_CENTS) * 100));
-
-  async function checkout() {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await fetch("/api/proxy/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: "",
-          lines: lines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
-        }),
-      });
-      const data = (await response.json()) as { url?: string; redirectUrl?: string; error?: string };
-      if (!response.ok) throw new Error(data.error ?? "Checkout could not be started.");
-      if (data.url) {
-        window.location.assign(data.url);
-        return;
-      }
-      // Demo mode returns a local confirmation path.
-      closeCart();
-      router.push(data.redirectUrl ?? "/checkout/success");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
-    } finally {
-      setLoading(false);
-    }
-  }
 
   return (
     <div className={`cart-drawer${isOpen ? " is-open" : ""}`} role="dialog" aria-modal="true" aria-labelledby="bag-title">
@@ -159,19 +128,16 @@ export function CartDrawer() {
                 <span>{formatPrice(subtotal)}</span>
               </div>
               <p className="cart-tax">Shipping is free over $200. Tax is included at checkout.</p>
-              {error && (
-                <p className="form-error" role="alert">
-                  {error}
-                </p>
-              )}
               <button
                 type="button"
                 className="button button-solid button-block"
-                onClick={checkout}
-                disabled={loading}
+                onClick={() => {
+                  closeCart();
+                  router.push("/checkout");
+                }}
               >
-                {loading ? "Starting checkout…" : "Checkout"}
-                {!loading && <ArrowIcon className="icon-sm" />}
+                Checkout
+                <ArrowIcon className="icon-sm" />
               </button>
               <p className="cart-secure">
                 <LockIcon className="icon-xs" />

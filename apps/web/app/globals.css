@@ -2517,3 +2517,152 @@ h3 {
     transform: none;
   }
 }
+
+/* Checkout page */
+.checkout-page {
+  padding-block: clamp(40px, 6vw, 72px);
+}
+
+.checkout-page h1 {
+  font-size: clamp(36px, 5vw, 60px);
+  line-height: 1;
+}
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(32px, 5vw, 72px);
+  margin-top: 36px;
+  align-items: start;
+}
+
+.checkout-form {
+  display: grid;
+  gap: 14px;
+}
+
+.checkout-form h2 {
+  margin-top: 18px;
+  font-size: 20px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.checkout-form h2:first-child {
+  margin-top: 0;
+}
+
+.checkout-form label {
+  display: grid;
+  gap: 5px;
+}
+
+.checkout-form label > span {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.checkout-form input {
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}
+
+.checkout-discount {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.checkout-discount input {
+  flex: 1;
+}
+
+.checkout-note {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.checkout-summary {
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+
+.checkout-summary h2 {
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+
+.checkout-summary ul {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.checkout-summary ul li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12.5px;
+}
+
+.checkout-summary dl {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.checkout-summary dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.checkout-summary dt {
+  color: var(--muted);
+}
+
+.checkout-total {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 16px !important;
+}
+
+@media (max-width: 860px) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The wishlist toggle sits inline on the product page, not on the image. */
+.pdp-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pdp-title-row .wishlist-toggle {
+  position: static;
+  opacity: 1;
+  transform: none;
+  border: 1px solid var(--line-strong);
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+.pdp-title-row .wishlist-toggle.is-saved {
+  border-color: var(--ink);
+}

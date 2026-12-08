@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductBuy } from "@/components/product-buy";
 import { ProductCard } from "@/components/product-card";
+import { WishlistButton } from "@/components/wishlist-button";
 import { getProduct } from "@/lib/api";
 import { formatPrice } from "@rime/shared";
 
@@ -83,7 +84,10 @@ export default async function ProductPage({ params }: { params: Params }) {
             <span aria-current="page">{product.name}</span>
           </nav>
 
-          <h1 className="pdp-title">{product.name}</h1>
+          <div className="pdp-title-row">
+            <h1 className="pdp-title">{product.name}</h1>
+            <WishlistButton productId={product.id} name={product.name} />
+          </div>
           <p className="pdp-price">
             {product.onSale ? (
               <>

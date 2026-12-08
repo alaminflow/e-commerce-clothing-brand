@@ -25,10 +25,27 @@ export async function getDatabase(): Promise<DatabaseHandle> {
       if (process.env.NODE_ENV === "production") {
         throw new Error("DATABASE_URL is required in production.");
       }
-      // Local development without Neon: fall back to an in-memory database so
-      // `pnpm dev` works out of the box. Data does not persist across restarts.
-      const pglite = await createPgliteDatabase();
-      await runMigrations(pglite);
+      // Local development and tests without Neon: fall back to an in-memory
+      // database so the app runs out of the box. Data does not persist across
+      // restarts, which is the point.
+      const { createPgliteDatabase: create, runMigrations: migrate } = await import(
+        "@rime/db"
+      );
+      const pglite = await create();
+      await migrate(pglite);
+
+      // Seed when asked, or always outside tests so `pnpm dev` has a shop.
+      const shouldSeed =
+        process.env.SEED_ON_START === "1" || process.env.NODE_ENV !== "test";
+      if (shouldSeed) {
+        const { seedAdmin, seedCatalogue } = await import("@rime/db");
+        if (!process.env.ADMIN_EMAIL) {
+          process.env.ADMIN_EMAIL = "admin@rime.studio";
+          process.env.ADMIN_PASSWORD = "change-me-in-production-1";
+        }
+        await seedAdmin(pglite);
+        await seedCatalogue(pglite);
+      }
       return pglite;
     }
 

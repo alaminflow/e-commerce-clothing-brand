@@ -34,3 +34,5 @@ coverage/
 # local database files
 *.pglite/
 .pglite/
+apps/web/.env.local
+apps/web/.env.e2e

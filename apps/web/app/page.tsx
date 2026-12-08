@@ -1,24 +1,32 @@
-import Image from "next/image";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
-import { featuredProducts, getProduct } from "@/lib/products";
+import { getProducts } from "@/lib/api";
 import { ArrowIcon } from "@/components/icons";
 
-const alsoInCollection = ["storm-anorak", "kvit-flannel", "trapper-beanie", "expedition-boot"]
-  .map(getProduct)
-  .filter((product): product is NonNullable<typeof product> => Boolean(product));
+/**
+ * The home page. The catalogue comes from the API, so a product added in the
+ * admin panel appears here without a redeploy.
+ */
+export const revalidate = 60;
 
-export default function HomePage() {
+export const metadata: Metadata = {
+  title: "Winter clothing, built for the cold",
+};
+
+export default async function HomePage() {
+  const products = await getProducts();
+  const featured = products.filter((product) => product.featured).slice(0, 4);
+  const rest = products.filter((product) => !product.featured).slice(0, 4);
+
   return (
     <>
       <section className="hero">
         <div className="hero-media">
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src="/images/hero-winter.jpg"
             alt="Three men in winter clothing walking across a snow-covered plain"
-            fill
-            priority
-            sizes="100vw"
           />
         </div>
         <div className="hero-veil" />
@@ -28,8 +36,8 @@ export default function HomePage() {
             For the <em>long</em> winter.
           </h1>
           <p className="hero-copy">
-            Down parkas, wool overcoats and merino knitwear for cold cities and
-            long walks home. Designed in Oslo, made in small runs.
+            Down parkas, wool overcoats and merino knitwear for cold cities and long
+            walks home. Designed in Oslo, made in small runs.
           </p>
           <div className="hero-actions">
             <Link href="/shop" className="button button-solid">
@@ -73,7 +81,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="product-grid">
-            {featuredProducts.map((product, index) => (
+            {featured.map((product, index) => (
               <ProductCard key={product.slug} product={product} priority={index < 2} />
             ))}
           </div>
@@ -83,20 +91,19 @@ export default function HomePage() {
       <section className="section">
         <div className="shell split">
           <div className="split-media">
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src="/images/editorial-coat.jpg"
               alt="Man in a camel wool overcoat leaning against a brick wall"
-              fill
-              sizes="(max-width: 960px) 100vw, 50vw"
             />
           </div>
           <div className="split-copy">
             <p className="eyebrow">Our approach</p>
             <h2>Weather first. Everything else follows.</h2>
             <p>
-              We start with the worst week of the year — sleet, wind, dark at
-              four — and build backwards. Every seam, fill and fibre earns its
-              place. Nothing else makes the cut.
+              We start with the worst week of the year — sleet, wind, dark at four —
+              and build backwards. Every seam, fill and fibre earns its place.
+              Nothing else makes the cut.
             </p>
             <ul className="split-list">
               <li>
@@ -112,6 +119,10 @@ export default function HomePage() {
                 <span>Repaired for life</span>
               </li>
             </ul>
+            <Link href="/materials" className="section-link" style={{ marginTop: 24 }}>
+              Read about our materials
+              <ArrowIcon className="icon-xs" />
+            </Link>
           </div>
         </div>
       </section>
@@ -125,8 +136,8 @@ export default function HomePage() {
             </div>
             <p>
               A wardrobe that works as a system: a base that manages moisture, a
-              mid-layer that holds heat, and a shell that stops everything the
-              sky throws at you. Buy once, wear it for a decade.
+              mid-layer that holds heat, and a shell that stops everything the sky
+              throws at you. Buy once, wear it for a decade.
             </p>
           </div>
           <div className="system-grid">
@@ -134,24 +145,24 @@ export default function HomePage() {
               <p className="feature-num">01</p>
               <h3>Shell</h3>
               <p>
-                A three-layer membrane that keeps wind and wet out without the
-                plastic rustle. Fully taped, fully repairable.
+                A three-layer membrane that keeps wind and wet out without the plastic
+                rustle. Fully taped, fully repairable.
               </p>
             </article>
             <article className="feature">
               <p className="feature-num">02</p>
               <h3>Down</h3>
               <p>
-                700-fill recycled down, traced from origin and tested to minus
-                thirty. Warmth without the weight of a second coat.
+                700-fill recycled down, traced from origin and tested to minus thirty.
+                Warmth without the weight of a second coat.
               </p>
             </article>
             <article className="feature">
               <p className="feature-num">03</p>
               <h3>Repair</h3>
               <p>
-                Free repairs for the life of the garment. Send it in, we will
-                fix it, and send it back. No questions, no receipt needed.
+                Free repairs for the life of the garment. Send it in, we will fix it,
+                and send it back. No questions, no receipt needed.
               </p>
             </article>
           </div>
@@ -160,11 +171,10 @@ export default function HomePage() {
 
       <section className="band">
         <div className="band-media">
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src="/images/editorial-b.jpg"
             alt="Three figures walking across a snow-covered plain"
-            fill
-            sizes="100vw"
           />
         </div>
         <div className="band-veil" />
@@ -191,7 +201,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="product-grid">
-            {alsoInCollection.map((product) => (
+            {rest.map((product) => (
               <ProductCard key={product.slug} product={product} />
             ))}
           </div>

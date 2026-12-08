@@ -1,9 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
-import { categories, products, type Category } from "@/lib/products";
+import { getProducts } from "@/lib/api";
+import { categories } from "@/lib/products";
 
-type SearchParams = Promise<{ category?: string; sort?: string }>;
+export const revalidate = 30;
+
+type SearchParams = Promise<{
+  category?: string;
+  sort?: string;
+  q?: string;
+  size?: string;
+  minPrice?: string;
+  maxPrice?: string;
+}>;
 
 const sortOptions = [
   { value: "featured", label: "Featured" },
@@ -12,13 +22,22 @@ const sortOptions = [
   { value: "name", label: "A–Z" },
 ];
 
+const SIZE_FILTERS = ["XS", "S", "M", "L", "XL", "XXL", "One size"];
+
+const PRICE_FILTERS = [
+  { value: "0-150", label: "Under $150", min: 0, max: 15_000 },
+  { value: "150-300", label: "$150–$300", min: 15_000, max: 30_000 },
+  { value: "300-500", label: "$300–$500", min: 30_000, max: 50_000 },
+  { value: "500-", label: "$500+", min: 50_000, max: undefined },
+];
+
 export async function generateMetadata({
   searchParams,
 }: {
   searchParams: SearchParams;
 }): Promise<Metadata> {
   const { category } = await searchParams;
-  const valid = categories.includes(category as Category);
+  const valid = categories.includes(category as never);
   return {
     title: valid ? `${category} — Shop` : "Shop the collection",
     description: valid
@@ -29,66 +48,79 @@ export async function generateMetadata({
 
 export default async function ShopPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const activeCategory = categories.includes(params.category as Category)
-    ? (params.category as Category)
+
+  const activeCategory = categories.includes(params.category as never)
+    ? (params.category as string)
     : null;
-  const activeSort: string =
-    typeof params.sort === "string" && sortOptions.some((option) => option.value === params.sort)
-      ? params.sort
-      : "featured";
+  const activeSort = sortOptions.some((option) => option.value === params.sort)
+    ? (params.sort as string)
+    : "featured";
+  const query = typeof params.q === "string" ? params.q.trim() : "";
+  const size = typeof params.size === "string" ? params.size : null;
+  const priceKey = typeof params.minPrice === "string" ? `${params.minPrice}-${params.maxPrice ?? ""}` : null;
+  const price = PRICE_FILTERS.find((option) => option.value === priceKey) ?? null;
 
-  let list = activeCategory
-    ? products.filter((product) => product.category === activeCategory)
-    : [...products];
+  let list = await getProducts({
+    q: query || undefined,
+    size: size ? [size] : undefined,
+    minPrice: price?.min,
+    maxPrice: price?.max,
+  });
 
-  if (activeSort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
-  if (activeSort === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
+  if (activeCategory) list = list.filter((product) => product.category === activeCategory);
+
+  if (activeSort === "price-asc") list = [...list].sort((a, b) => a.effectivePriceCents - b.effectivePriceCents);
+  if (activeSort === "price-desc") list = [...list].sort((a, b) => b.effectivePriceCents - a.effectivePriceCents);
   if (activeSort === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
   if (activeSort === "featured") {
-    list = [...list].sort(
-      (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)),
-    );
+    list = [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
   }
 
-  const categoryHref = (category: Category | null) => {
-    const query = new URLSearchParams();
-    if (category) query.set("category", category);
-    if (activeSort !== "featured") query.set("sort", activeSort);
-    const value = query.toString();
+  function href(next: {
+    category?: string | null;
+    sort?: string;
+    size?: string | null;
+    price?: string | null;
+  }) {
+    const search = new URLSearchParams();
+    const category = next.category === undefined ? activeCategory : next.category;
+    const sort = next.sort ?? activeSort;
+    const sizeValue = next.size === undefined ? size : next.size;
+    const priceValue = next.price === undefined ? priceKey : next.price;
+    if (category) search.set("category", category);
+    if (sort && sort !== "featured") search.set("sort", sort);
+    if (query) search.set("q", query);
+    if (sizeValue) search.set("size", sizeValue);
+    if (priceValue) {
+      const [min, max] = priceValue.split("-");
+      if (min) search.set("minPrice", min);
+      if (max) search.set("maxPrice", max);
+    }
+    const value = search.toString();
     return value ? `/shop?${value}` : "/shop";
-  };
+  }
 
-  const sortHref = (sort: string) => {
-    const query = new URLSearchParams();
-    if (activeCategory) query.set("category", activeCategory);
-    if (sort !== "featured") query.set("sort", sort);
-    const value = query.toString();
-    return value ? `/shop?${value}` : "/shop";
-  };
+  const clearHref = query ? `/shop?q=${encodeURIComponent(query)}` : "/shop";
 
   return (
     <section className="shell">
       <header className="shop-head">
-        <p className="eyebrow">{activeCategory ?? "The collection"}</p>
-        <h1>{activeCategory ?? "The winter collection"}</h1>
+        <p className="eyebrow">{query ? `Search: ${query}` : (activeCategory ?? "The collection")}</p>
+        <h1>{query ? `Results for “${query}”` : (activeCategory ?? "The winter collection")}</h1>
         <p className="shop-intro">
-          Twelve pieces built as one system. Layer them, wear them hard, and send
-          them back for repair when they need it.
+          {products.lengthLabel(list.length)}
         </p>
       </header>
 
       <div className="filters">
         <div className="filter-group" aria-label="Filter by category">
-          <Link
-            href={categoryHref(null)}
-            className={`filter-link${activeCategory === null ? " is-active" : ""}`}
-          >
+          <Link href={href({ category: null })} className={`filter-link${!activeCategory ? " is-active" : ""}`}>
             All
           </Link>
           {categories.map((category) => (
             <Link
               key={category}
-              href={categoryHref(category)}
+              href={href({ category })}
               className={`filter-link${activeCategory === category ? " is-active" : ""}`}
             >
               {category}
@@ -99,8 +131,41 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
           {sortOptions.map((option) => (
             <Link
               key={option.value}
-              href={sortHref(option.value)}
+              href={href({ sort: option.value })}
               className={`sort-link${activeSort === option.value ? " is-active" : ""}`}
+            >
+              {option.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      <div className="filters filters-secondary">
+        <div className="filter-group" aria-label="Filter by size">
+          <span className="filter-label">Size</span>
+          <Link href={href({ size: null })} className={`filter-link${!size ? " is-active" : ""}`}>
+            Any
+          </Link>
+          {SIZE_FILTERS.map((value) => (
+            <Link
+              key={value}
+              href={href({ size: value })}
+              className={`filter-link${size === value ? " is-active" : ""}`}
+            >
+              {value}
+            </Link>
+          ))}
+        </div>
+        <div className="filter-group" aria-label="Filter by price">
+          <span className="filter-label">Price</span>
+          <Link href={href({ price: null })} className={`filter-link${!price ? " is-active" : ""}`}>
+            Any
+          </Link>
+          {PRICE_FILTERS.map((option) => (
+            <Link
+              key={option.value}
+              href={href({ price: option.value })}
+              className={`filter-link${price?.value === option.value ? " is-active" : ""}`}
             >
               {option.label}
             </Link>
@@ -112,13 +177,21 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
         <p>
           <strong>{list.length}</strong> {list.length === 1 ? "piece" : "pieces"}
           {activeCategory ? ` in ${activeCategory.toLowerCase()}` : ""}
+          {size ? ` in size ${size}` : ""}
         </p>
         <p>Ships within 1–2 business days</p>
       </div>
 
       {list.length === 0 ? (
         <div className="empty-state">
-          <p>Nothing here yet. Try another category.</p>
+          <p>
+            {query
+              ? `Nothing matched “${query}”. Try a different word, or browse the full collection.`
+              : "No pieces match those filters."}
+          </p>
+          <Link href={clearHref} className="button" style={{ marginTop: 20 }}>
+            Clear filters
+          </Link>
         </div>
       ) : (
         <div className="shop-grid">
@@ -130,3 +203,11 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
     </section>
   );
 }
+
+const products = {
+  lengthLabel(count: number) {
+    return count === 1
+      ? "One piece matches your filters."
+      : `${count} pieces match your filters.`;
+  },
+};

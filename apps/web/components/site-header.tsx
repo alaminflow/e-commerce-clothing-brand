@@ -2,31 +2,36 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
-import { BagIcon, CloseIcon, MenuIcon } from "@/components/icons";
+import { BagIcon, CloseIcon, MenuIcon, SearchIcon } from "@/components/icons";
 
 const nav = [
   { href: "/shop", label: "Shop all" },
   { href: "/shop?category=Outerwear", label: "Outerwear" },
   { href: "/shop?category=Knitwear", label: "Knitwear" },
   { href: "/shop?category=Accessories", label: "Accessories" },
+  { href: "/journal", label: "Journal" },
 ];
 
 export function SiteHeader() {
   const { count, openCart } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [term, setTerm] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     setMenuOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;
-
     const regions = [
       document.querySelector("main"),
       document.querySelector(".site-footer"),
@@ -40,23 +45,35 @@ export function SiteHeader() {
       if (event.key === "Escape") setMenuOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    closeRef.current?.focus();
+    const trigger = triggerRef.current;
+    const close = closeRef.current;
+    close?.focus();
 
     return () => {
       regions.forEach((region) => {
         region.inert = false;
       });
       window.removeEventListener("keydown", onKey);
-      triggerRef.current?.focus();
+      trigger?.focus();
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (searchOpen) searchRef.current?.focus();
+  }, [searchOpen]);
+
+  function submitSearch(event: React.FormEvent) {
+    event.preventDefault();
+    const query = term.trim();
+    if (!query) return;
+    setSearchOpen(false);
+    router.push(`/shop?q=${encodeURIComponent(query)}`);
+  }
 
   return (
     <>
       <div className="announcement">
-        <p>
-          Winter 26 is here — complimentary shipping on orders over $200
-        </p>
+        <p>Winter 26 is here — free shipping on orders over $200</p>
       </div>
 
       <header className="site-header">
@@ -85,7 +102,18 @@ export function SiteHeader() {
           </nav>
 
           <div className="header-actions">
-            <span className="header-note">Ships worldwide</span>
+            <button
+              type="button"
+              className="icon-button search-toggle"
+              aria-label="Search"
+              aria-expanded={searchOpen}
+              onClick={() => setSearchOpen((open) => !open)}
+            >
+              <SearchIcon className="icon" />
+            </button>
+            <Link href="/account" className="header-account">
+              Account
+            </Link>
             <button
               type="button"
               className="bag-button"
@@ -100,6 +128,38 @@ export function SiteHeader() {
             </button>
           </div>
         </div>
+
+        {searchOpen && (
+          <div className="header-search">
+            <form className="shell header-search-form" onSubmit={submitSearch} role="search">
+              <label htmlFor="site-search" className="visually-hidden">
+                Search products
+              </label>
+              <input
+                ref={searchRef}
+                id="site-search"
+                type="search"
+                placeholder="Search coats, knitwear, scarves…"
+                value={term}
+                onChange={(event) => setTerm(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setSearchOpen(false);
+                }}
+              />
+              <button type="submit" className="button button-solid">
+                Search
+              </button>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Close search"
+                onClick={() => setSearchOpen(false)}
+              >
+                <CloseIcon className="icon-sm" />
+              </button>
+            </form>
+          </div>
+        )}
       </header>
 
       <div
@@ -127,10 +187,13 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          <Link href="/account" style={{ "--i": nav.length } as React.CSSProperties}>
+            Account
+          </Link>
         </nav>
         <div className="mobile-menu-foot">
           <p>Designed in Oslo. Built for the long winter.</p>
-          <a href="mailto:hello@rime.studio">hello@rime.studio</a>
+          <a href="mailto:care@rime.studio">care@rime.studio</a>
         </div>
       </div>
       {menuOpen && (

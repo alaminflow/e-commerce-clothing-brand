@@ -10,6 +10,7 @@ import { webhookRouter } from "./routes/webhook";
 import { adminRouter } from "./routes/admin";
 import { accountRouter } from "./routes/account";
 import { publicExtrasRouter } from "./routes/public-extras";
+import { jobsRouter } from "./routes/jobs";
 
 /**
  * The Express app, kept separate from the listener so tests can import it
@@ -57,6 +58,7 @@ export function createApp(): Express {
   app.use("/checkout", checkoutRouter);
   app.use("/account", accountRouter);
   app.use("/admin", adminRouter);
+  app.use("/jobs", jobsRouter);
   app.use("/", publicExtrasRouter);
 
   app.use((_request, response) => {

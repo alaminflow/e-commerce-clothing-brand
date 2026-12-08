@@ -348,6 +348,46 @@ h3 {
   display: none;
 }
 
+.search-toggle {
+  display: inline-flex;
+  margin-left: 0;
+}
+
+.header-account {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.header-account:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.header-search {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  padding-block: 14px;
+}
+
+.header-search-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-search-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  background: transparent;
+  font-size: 15px;
+  outline: none;
+}
+
 /* Mobile menu */
 .mobile-menu {
   display: none;
@@ -685,6 +725,187 @@ h3 {
   margin-top: 3px;
   font-size: 11.5px;
   color: var(--muted);
+}
+
+/* Hover add-to-bag and the price that sits on the photograph. */
+.product-media-wrap {
+  position: relative;
+}
+
+.product-price-tag {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 9px;
+  background: rgba(245, 242, 236, 0.94);
+  color: var(--ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  backdrop-filter: blur(4px);
+}
+
+.product-price-now {
+  font-weight: 600;
+}
+
+.product-price-was {
+  color: var(--muted);
+  font-size: 10.5px;
+  text-decoration: line-through;
+}
+
+.product-soldout {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245, 242, 236, 0.72);
+  color: var(--ink-2);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.product-quickadd {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.25s var(--ease),
+    transform 0.25s var(--ease);
+  pointer-events: none;
+}
+
+/* The price tag sits on the right, so the button spans only the left. */
+.product-quickadd {
+  right: auto;
+  width: calc(100% - 20px);
+}
+
+.product-card:hover .product-quickadd,
+.product-card:focus-within .product-quickadd {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.quickadd-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  min-width: 132px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.quickadd-button:hover {
+  background: var(--pine);
+}
+
+.quickadd-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 7px;
+  background: rgba(245, 242, 236, 0.96);
+  border: 1px solid var(--line);
+}
+
+.quickadd-sizes button {
+  min-width: 32px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: transparent;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.quickadd-sizes button:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.quickadd-sizes button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.quickadd-cancel {
+  border-color: transparent !important;
+  color: var(--muted);
+}
+
+/* Price also repeats below the image for screen readers and narrow screens. */
+.product-price-fallback {
+  display: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.product-low {
+  color: #8a5a2e;
+}
+
+.product-rating {
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--pine);
+}
+
+.product-rating span {
+  margin-left: 6px;
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* On touch screens and narrow windows there is no hover, so the quick add is
+   always visible and the price moves below the image. */
+@media (hover: none), (max-width: 768px) {
+  .product-quickadd {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    position: static;
+    width: auto;
+    margin-top: 8px;
+  }
+
+  .product-price-tag {
+    position: static;
+    display: none;
+  }
+
+  .product-price-fallback {
+    display: block;
+  }
 }
 
 /* Split editorial */
@@ -1220,24 +1441,31 @@ h3 {
 /* ------------------------------------------------------------------
    Cart drawer
 ------------------------------------------------------------------ */
-.cart-dialog {
+/* The bag layer. A scrim behind, the sheet sliding in from the right. */
+.cart-drawer {
   position: fixed;
   inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  overscroll-behavior: contain;
+  z-index: 120;
+  visibility: hidden;
+  pointer-events: none;
 }
 
-.cart-dialog::backdrop {
+.cart-drawer.is-open {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.cart-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(10, 12, 11, 0);
+  transition: background-color 0.35s var(--ease);
+  cursor: default;
+}
+
+.cart-drawer.is-open .cart-scrim {
   background: rgba(10, 12, 11, 0.42);
-  overscroll-behavior: contain;
 }
 
 .cart-sheet {
@@ -1255,14 +1483,8 @@ h3 {
   overscroll-behavior: contain;
 }
 
-.cart-dialog.is-open .cart-sheet {
+.cart-drawer.is-open .cart-sheet {
   transform: translateX(0);
-}
-
-@starting-style {
-  .cart-dialog.is-open .cart-sheet {
-    transform: translateX(100%);
-  }
 }
 
 .cart-head {
@@ -1913,5 +2135,385 @@ h3 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Content pages
+------------------------------------------------------------------ */
+.legal-lead {
+  margin-top: 18px;
+  max-width: 52ch;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.legal-updated {
+  margin-top: 10px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.legal-note {
+  margin-top: 28px;
+  padding: 16px 18px;
+  border-left: 2px solid var(--sand);
+  background: var(--paper-2);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.legal-page .prose {
+  margin-top: 32px;
+  max-width: 68ch;
+}
+
+.legal-page .prose h2 {
+  margin-top: 30px;
+  font-size: clamp(22px, 2.2vw, 27px);
+}
+
+.legal-page .prose p + p {
+  margin-top: 14px;
+}
+
+.legal-page .prose a {
+  color: var(--pine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px 48px;
+  margin-top: 42px;
+}
+
+.prose-grid h2 {
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+
+.prose-grid p {
+  margin-top: 10px;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+
+.policy-table {
+  width: 100%;
+  margin-top: 26px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.policy-table th,
+.policy-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.policy-table th {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.faq {
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+  max-width: 760px;
+}
+
+.faq .accordion summary {
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+}
+
+.journal-lead {
+  margin-top: 48px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.journal-lead h2 {
+  margin-top: 8px;
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.05;
+}
+
+.journal-lead p {
+  margin-top: 12px;
+  max-width: 58ch;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.journal-date {
+  margin-top: 26px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.journal-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.journal-list article {
+  padding-block: 30px;
+  border-bottom: 1px solid var(--line);
+}
+
+.journal-list h2 {
+  margin-top: 8px;
+  font-size: clamp(24px, 2.6vw, 32px);
+}
+
+.journal-list h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.journal-list p {
+  margin-top: 8px;
+  max-width: 58ch;
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(32px, 5vw, 72px);
+  margin-top: 42px;
+}
+
+.contact-form {
+  display: grid;
+  gap: 18px;
+}
+
+.contact-form label {
+  display: grid;
+  gap: 6px;
+}
+
+.contact-form label span {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.contact-form input,
+.contact-form textarea {
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  outline: none;
+  resize: vertical;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+  border-bottom-color: var(--ink);
+}
+
+.contact-form .button {
+  justify-self: start;
+  margin-top: 8px;
+}
+
+.contact-aside h2 {
+  font-family: var(--font-sans), Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 24px;
+}
+
+.contact-aside h2:first-child {
+  margin-top: 0;
+}
+
+.contact-aside p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.contact-aside a {
+  color: var(--pine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.contact-done {
+  padding: 32px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+
+.contact-done h2 {
+  margin-top: 14px;
+  font-size: 24px;
+}
+
+.contact-done p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Reviews on the product page */
+.reviews-section {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(48px, 6vw, 76px);
+}
+
+.review-list {
+  display: grid;
+  gap: 24px;
+  max-width: 760px;
+}
+
+.review {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.review-stars {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: var(--pine);
+}
+
+.review-body {
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.review-author {
+  margin-top: 10px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pdp-rating {
+  margin-top: 8px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--pine);
+}
+
+.pdp-was {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pdp-stock-note {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: #8a5a2e;
+}
+
+.size-button:disabled {
+  opacity: 0.4;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.filter-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-right: 4px;
+}
+
+.filters-secondary {
+  margin-top: 0;
+  padding-top: 14px;
+  align-items: center;
+}
+
+@media (max-width: 960px) {
+  .prose-grid,
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+/* Wishlist heart on the product card */
+.wishlist-toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(245, 242, 236, 0.9);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.product-card:hover .wishlist-toggle,
+.product-card:focus-within .wishlist-toggle,
+.wishlist-toggle.is-saved {
+  opacity: 1;
+  transform: none;
+}
+
+.wishlist-toggle.is-saved {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (hover: none), (max-width: 768px) {
+  .wishlist-toggle {
+    opacity: 1;
+    transform: none;
   }
 }

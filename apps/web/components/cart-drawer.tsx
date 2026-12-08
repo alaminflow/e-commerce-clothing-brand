@@ -2,83 +2,71 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart";
-import { getProduct } from "@/lib/products";
-import { FREE_SHIPPING_THRESHOLD, formatPrice } from "@/lib/format";
+import { formatPrice, FREE_SHIPPING_THRESHOLD_CENTS } from "@rime/shared";
 import { ArrowIcon, CloseIcon, LockIcon, MinusIcon, PlusIcon } from "@/components/icons";
+import type { ProductView } from "@rime/shared";
+import { useState } from "react";
 
+/**
+ * The bag.
+ *
+ * Adding an item opens it. Checkout sends only variant ids and quantities; the
+ * API recomputes the total, so nothing here decides what is charged.
+ */
 export function CartDrawer() {
-  const { lines, subtotal, isOpen, closeCart, setQty, remove } = useCart();
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const { lines, subtotal, isOpen, closeCart, setQty, remove, count } = useCart();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (isOpen) {
-      if (!dialog.open) dialog.showModal();
-      return;
-    }
-
-    if (dialog.open) {
-      const timer = window.setTimeout(() => dialog.close(), 400);
-      return () => window.clearTimeout(timer);
-    }
-  }, [isOpen]);
-
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD_CENTS - subtotal);
+  const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD_CENTS) * 100));
 
   async function checkout() {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/checkout", {
+      const response = await fetch("/api/proxy/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: lines.map((line) => ({ slug: line.slug, size: line.size, qty: line.qty })),
+          email: "",
+          lines: lines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
         }),
       });
-      const data = (await response.json()) as { url?: string; error?: string };
-      if (!response.ok || !data.url) {
-        throw new Error(data.error || "Checkout could not be started.");
+      const data = (await response.json()) as { url?: string; redirectUrl?: string; error?: string };
+      if (!response.ok) throw new Error(data.error ?? "Checkout could not be started.");
+      if (data.url) {
+        window.location.assign(data.url);
+        return;
       }
-      window.location.assign(data.url);
+      // Demo mode returns a local confirmation path.
+      closeCart();
+      router.push(data.redirectUrl ?? "/checkout/success");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
+    } finally {
       setLoading(false);
     }
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={`cart-dialog${isOpen ? " is-open" : ""}`}
-      aria-labelledby="bag-title"
-      onClose={() => {
-        if (isOpen) closeCart();
-      }}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) closeCart();
-      }}
-    >
-      <div className="cart-sheet">
+    <div className={`cart-drawer${isOpen ? " is-open" : ""}`} role="dialog" aria-modal="true" aria-labelledby="bag-title">
+      <button
+        type="button"
+        className="cart-scrim"
+        aria-label="Close bag"
+        tabIndex={isOpen ? 0 : -1}
+        onClick={closeCart}
+      />
+      <aside className="cart-sheet">
         <header className="cart-head">
           <h2 id="bag-title">
-            Your bag{" "}
-            <span>({lines.reduce((total, line) => total + line.qty, 0)})</span>
+            Your bag <span>({count})</span>
           </h2>
-          <button
-            type="button"
-            className="icon-button"
-            onClick={closeCart}
-            aria-label="Close bag"
-            autoFocus
-          >
+          <button type="button" className="icon-button" onClick={closeCart} aria-label="Close bag">
             <CloseIcon className="icon" />
           </button>
         </header>
@@ -96,8 +84,8 @@ export function CartDrawer() {
             <div className="shipping-meter">
               <p>
                 {remaining > 0
-                  ? `You're ${formatPrice(remaining)} from complimentary shipping`
-                  : "Complimentary shipping applied"}
+                  ? `You're ${formatPrice(remaining)} from free shipping`
+                  : "Free shipping applied"}
               </p>
               <div className="meter-track">
                 <span style={{ width: `${progress}%` }} />
@@ -105,62 +93,64 @@ export function CartDrawer() {
             </div>
 
             <ul className="cart-lines">
-              {lines.map((line) => {
-                const product = getProduct(line.slug);
-                if (!product) return null;
-                return (
-                  <li key={`${line.slug}-${line.size}`} className="cart-line">
-                    <Link href={`/product/${product.slug}`} className="cart-line-image" onClick={closeCart}>
-                      <Image
-                        src={product.image}
-                        alt={product.alt}
-                        width={140}
-                        height={175}
-                        sizes="140px"
-                      />
-                    </Link>
-                    <div className="cart-line-body">
-                      <div className="cart-line-top">
-                        <div>
-                          <Link href={`/product/${product.slug}`} onClick={closeCart}>
-                            {product.name}
-                          </Link>
-                          <p className="cart-line-meta">
-                            {product.color} · Size {line.size}
-                          </p>
-                        </div>
-                        <p className="cart-line-price">{formatPrice(product.price * line.qty)}</p>
+              {lines.map((line) => (
+                <li key={line.variantId} className="cart-line">
+                  <Link
+                    href={`/product/${line.slug}`}
+                    className="cart-line-image"
+                    onClick={closeCart}
+                  >
+                    <Image
+                      src={line.image}
+                      alt={line.name}
+                      width={140}
+                      height={175}
+                      sizes="86px"
+                    />
+                  </Link>
+                  <div className="cart-line-body">
+                    <div className="cart-line-top">
+                      <div>
+                        <Link href={`/product/${line.slug}`} onClick={closeCart}>
+                          {line.name}
+                        </Link>
+                        <p className="cart-line-meta">
+                          {line.color} · Size {line.size}
+                        </p>
                       </div>
-                      <div className="cart-line-bottom">
-                        <div className="qty" aria-label={`Quantity for ${product.name}`}>
-                          <button
-                            type="button"
-                            onClick={() => setQty(line.slug, line.size, line.qty - 1)}
-                            aria-label="Decrease quantity"
-                          >
-                            <MinusIcon className="icon-xs" />
-                          </button>
-                          <span aria-live="polite">{line.qty}</span>
-                          <button
-                            type="button"
-                            onClick={() => setQty(line.slug, line.size, line.qty + 1)}
-                            aria-label="Increase quantity"
-                          >
-                            <PlusIcon className="icon-xs" />
-                          </button>
-                        </div>
+                      <p className="cart-line-price">
+                        {formatPrice(line.unitPriceCents * line.quantity)}
+                      </p>
+                    </div>
+                    <div className="cart-line-bottom">
+                      <div className="qty" aria-label={`Quantity for ${line.name}`}>
                         <button
                           type="button"
-                          className="link-quiet"
-                          onClick={() => remove(line.slug, line.size)}
+                          onClick={() => setQty(line.variantId, line.quantity - 1)}
+                          aria-label="Decrease quantity"
                         >
-                          Remove
+                          <MinusIcon className="icon-xs" />
+                        </button>
+                        <span aria-live="polite">{line.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => setQty(line.variantId, line.quantity + 1)}
+                          aria-label="Increase quantity"
+                        >
+                          <PlusIcon className="icon-xs" />
                         </button>
                       </div>
+                      <button
+                        type="button"
+                        className="link-quiet"
+                        onClick={() => remove(line.variantId)}
+                      >
+                        Remove
+                      </button>
                     </div>
-                  </li>
-                );
-              })}
+                  </div>
+                </li>
+              ))}
             </ul>
 
             <div className="cart-foot">
@@ -168,7 +158,7 @@ export function CartDrawer() {
                 <span>Subtotal</span>
                 <span>{formatPrice(subtotal)}</span>
               </div>
-              <p className="cart-tax">Taxes calculated at checkout. Shipping is free over $200.</p>
+              <p className="cart-tax">Shipping is free over $200. Tax is included at checkout.</p>
               {error && (
                 <p className="form-error" role="alert">
                   {error}
@@ -190,7 +180,9 @@ export function CartDrawer() {
             </div>
           </>
         )}
-      </div>
-    </dialog>
+      </aside>
+    </div>
   );
 }
+
+export type { ProductView };

@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { Newsletter } from "@/components/newsletter";
 
+/**
+ * Every link here resolves to a real page. Nothing points at /shop as a
+ * placeholder, and the only mailto: is the support address itself.
+ */
 const columns = [
   {
     title: "Shop",
@@ -14,21 +18,30 @@ const columns = [
   {
     title: "Company",
     links: [
-      { label: "Our materials", href: "/shop" },
-      { label: "Repairs", href: "mailto:care@rime.studio" },
-      { label: "Stockists", href: "mailto:hello@rime.studio" },
-      { label: "Journal", href: "/shop" },
+      { label: "Our story", href: "/about" },
+      { label: "Our materials", href: "/materials" },
+      { label: "Journal", href: "/journal" },
+      { label: "Stockists", href: "/stockists" },
     ],
   },
   {
     title: "Support",
     links: [
-      { label: "Shipping", href: "mailto:care@rime.studio" },
-      { label: "Returns", href: "mailto:care@rime.studio" },
-      { label: "Size guide", href: "mailto:care@rime.studio" },
-      { label: "Contact", href: "mailto:care@rime.studio" },
+      { label: "Shipping", href: "/shipping" },
+      { label: "Returns", href: "/returns" },
+      { label: "Size guide", href: "/size-guide" },
+      { label: "Repairs", href: "/repairs" },
+      { label: "FAQ", href: "/faq" },
+      { label: "Contact", href: "/contact" },
     ],
   },
+];
+
+const legal = [
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+  { label: "Care guide", href: "/care" },
+  { label: "Stores", href: "/stores" },
 ];
 
 export function SiteFooter() {
@@ -41,8 +54,8 @@ export function SiteFooter() {
           <div className="footer-brand">
             <span className="wordmark">Rime</span>
             <p>
-              Winter clothing designed in Oslo and made in small runs across
-              Europe. Built to be worn hard and repaired, not replaced.
+              Winter clothing designed in Oslo and made in small runs across Europe.
+              Built to be worn hard and repaired, not replaced.
             </p>
           </div>
           {columns.map((column) => (
@@ -62,8 +75,11 @@ export function SiteFooter() {
         <div className="footer-bottom">
           <p>© {new Date().getFullYear()} Rime Studio AS. All rights reserved.</p>
           <div className="footer-legal">
-            <Link href="/shop">Privacy</Link>
-            <Link href="/shop">Terms</Link>
+            {legal.map((link) => (
+              <Link key={link.href} href={link.href}>
+                {link.label}
+              </Link>
+            ))}
             <span>Oslo, Norway</span>
           </div>
         </div>

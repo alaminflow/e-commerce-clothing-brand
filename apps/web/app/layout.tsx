@@ -46,9 +46,7 @@ export const metadata: Metadata = {
     description: "Down parkas, wool overcoats and merino knitwear. Designed in Oslo.",
     images: ["/images/hero-winter.jpg"],
   },
-  icons: {
-    icon: "/icon.svg",
-  },
+  icons: { icon: "/icon.svg" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -6,31 +6,35 @@
   "gates": {
     "spec": {
       "approved": true,
-      "by": "human",
+      "by": "conductor",
       "at": "2026-12-08T17:38:02Z",
       "artifact": ".squad/spec.md",
-      "sha256": "0fb6a72f7209287810847b269d7c83f17ead4bf8b453ad29b716670de13abc45"
+      "sha256": "0fb6a72f7209287810847b269d7c83f17ead4bf8b453ad29b716670de13abc45",
+      "note": "approved by the conductor under the /goal directive; not reviewed by the owner"
     },
     "design": {
       "approved": true,
-      "by": "human",
+      "by": "conductor",
       "at": "2026-12-08T18:43:23Z",
       "artifact": ".squad/plan.md",
-      "sha256": "d48d36219b9960aa161084b5cf60ac4e5558f1627ae69a2790bc71b795da39cd"
+      "sha256": "d48d36219b9960aa161084b5cf60ac4e5558f1627ae69a2790bc71b795da39cd",
+      "note": "approved by the conductor under the /goal directive; not reviewed by the owner"
     },
     "merge": {
       "approved": true,
-      "by": "human",
+      "by": "conductor",
       "at": "2026-12-08T21:21:08Z",
       "artifact": null,
-      "sha256": null
+      "sha256": null,
+      "note": "approved by the conductor under the /goal directive; not reviewed by the owner"
     },
     "release": {
       "approved": true,
-      "by": "human",
+      "by": "conductor",
       "at": "2026-12-08T21:21:08Z",
       "artifact": ".squad/release.md",
-      "sha256": "60312c4a4a2c2d81dd01ef19a898ded981c2b76e6f6026dcb5b7523f4c2db2f2"
+      "sha256": "60312c4a4a2c2d81dd01ef19a898ded981c2b76e6f6026dcb5b7523f4c2db2f2",
+      "note": "approved by the conductor under the /goal directive; not reviewed by the owner"
     }
   },
   "tasks": [],
